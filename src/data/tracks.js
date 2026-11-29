@@ -2,6 +2,7 @@
 // All YouTube video IDs and Spotify track IDs
 
 export const youtubeVideos = [
+  { id: 'no_wi1H6k78', title: 'Samadhaanam Odhum', artist: 'Benny John Joseph', category: 'original' },
   { id: 'Rppzop-SUy4', title: 'Arpudhamaana Naamame', artist: 'Benny John Joseph', category: 'original' },
   { id: 'XYZawVrF3z4', title: 'Vetkapattupovathillai', artist: 'Zac Robert', category: 'original' },
   { id: '8IqgN-P8-y0', title: 'Paaduvaen En Yesuvai', artist: 'Messiah Dasan', category: 'original' },
@@ -36,7 +37,7 @@ export const spotifyTracks = [
   { id: '2CFMpOyaT4MCAXzKONIvrI', title: 'Arpanithaen' },
 ];
 
-export const featuredVideoId = 'Rppzop-SUy4';
+export const featuredVideoId = 'no_wi1H6k78';
 
 export const artistInfo = {
   name: 'Amos Frank',
