@@ -8,12 +8,10 @@ import { FaInstagram, FaPlay, FaMusic, FaSpotify } from 'react-icons/fa';
 import { artistInfo as staticArtistInfo, spotifyTracks as staticSpotify } from '../data/tracks';
 import { usePortfolioData } from '../context/DataContext';
 import useIsHoverDevice from '../hooks/useIsHoverDevice';
-import { useTheme } from '../context/ThemeContext';
 import analytics from '../utils/analytics';
 import './Hero.css';
 
 const Hero = () => {
-  const { theme } = useTheme();
   const { artistInfo: firestoreArtist, spotifyTracks: firestoreSpotify } = usePortfolioData();
   const artistInfo = firestoreArtist || staticArtistInfo;
   const spotifyTracks = firestoreSpotify || staticSpotify;
@@ -45,14 +43,11 @@ const Hero = () => {
     }
   }, []);
 
-  // Theme-aware particle options, recalculated when theme changes
-  const isLight = theme === 'light';
+  // Particle options for dark stage aesthetic
   const particlesOptions = useMemo(() => {
-    const colors = isLight
-      ? ['#7C3AED', '#EC4899', '#F97316', '#3B82F6']
-      : ['#ff1a1a', '#ff4d5a', '#ff9f1c', '#ffffff'];
-    const linkColor = isLight ? '#7C3AED' : '#ff3344';
-    const linkOpacity = isLight ? 0.22 : 0.2;
+    const colors = ['#ff1a1a', '#ff4d5a', '#ff9f1c', '#ffffff'];
+    const linkColor = '#ff3344';
+    const linkOpacity = 0.2;
 
     return {
       fullScreen: false,
@@ -113,7 +108,7 @@ const Hero = () => {
       },
       detectRetina: true,
     };
-  }, [isLight]);
+  }, []);
 
   // Stagger animation for text lines
   const textContainer = {
@@ -127,6 +122,7 @@ const Hero = () => {
 
   // Delay iframe rendering to prevent Chromium GPU compositor crash during parent page transitions
   const [showIframe, setShowIframe] = useState(false);
+  const [failedCovers, setFailedCovers] = useState({});
   useEffect(() => {
     const timer = setTimeout(() => setShowIframe(true), 800);
     return () => clearTimeout(timer);
@@ -138,22 +134,28 @@ const Hero = () => {
   const [isSpotifyPaused, setIsSpotifyPaused] = useState(false);
 
   useEffect(() => {
-    if (isSpotifyPaused || !spotifyTracks || spotifyTracks.length <= 1) return;
+    if (
+      isSpotifyPaused ||
+      !spotifyTracks ||
+      spotifyTracks.length <= 1 ||
+      (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    ) {
+      return;
+    }
 
     const timer = setInterval(() => {
       if (!spotifyStripRef.current) return;
       const strip = spotifyStripRef.current;
-      const maxScroll = strip.scrollWidth - strip.clientWidth;
-      const cardWidth = strip.firstElementChild?.offsetWidth || strip.offsetWidth;
+      const slideWidth = strip.clientWidth;
+      if (!slideWidth) return;
       const nextIndex = (currentTrackIndex + 1) % spotifyTracks.length;
-      
-      const targetScroll = nextIndex * (cardWidth + 16);
+
       strip.scrollTo({
-        left: targetScroll > maxScroll ? 0 : targetScroll,
+        left: nextIndex * slideWidth,
         behavior: 'smooth',
       });
       setCurrentTrackIndex(nextIndex);
-    }, 3500);
+    }, 4500);
 
     return () => clearInterval(timer);
   }, [isSpotifyPaused, currentTrackIndex, spotifyTracks]);
@@ -161,9 +163,9 @@ const Hero = () => {
   const handleSpotifyScroll = useCallback(() => {
     if (!spotifyStripRef.current) return;
     const strip = spotifyStripRef.current;
-    const cardWidth = strip.firstElementChild?.offsetWidth || strip.offsetWidth;
-    if (cardWidth > 0) {
-      const newIndex = Math.round(strip.scrollLeft / (cardWidth + 16));
+    const slideWidth = strip.clientWidth;
+    if (slideWidth > 0) {
+      const newIndex = Math.round(strip.scrollLeft / slideWidth);
       if (newIndex >= 0 && newIndex < spotifyTracks.length && newIndex !== currentTrackIndex) {
         setCurrentTrackIndex(newIndex);
       }
@@ -173,9 +175,8 @@ const Hero = () => {
   const scrollToSpotifyTrack = (index) => {
     if (!spotifyStripRef.current) return;
     const strip = spotifyStripRef.current;
-    const cardWidth = strip.firstElementChild?.offsetWidth || strip.offsetWidth;
     strip.scrollTo({
-      left: index * (cardWidth + 16),
+      left: index * strip.clientWidth,
       behavior: 'smooth',
     });
     setCurrentTrackIndex(index);
@@ -192,8 +193,7 @@ const Hero = () => {
         <div className="hero-soundwave-mesh" />
       </div>
 
-      {/* Key on theme forces particles to reinit with correct colors (Bug 1 fix) */}
-      {particlesReady && <Particles key={theme} id="hero-particles" className="hero-particles" options={particlesOptions} />}
+      {particlesReady && <Particles id="hero-particles" className="hero-particles" options={particlesOptions} />}
       <div className="hero-gradient-overlay" />
 
       <div className="hero-content container">
@@ -279,25 +279,6 @@ const Hero = () => {
                 />
               </picture>
             </motion.div>
-            {/* Floating music notes */}
-            {['♪', '♫', '♬', '🎵', '♪'].map((note, i) => (
-              <motion.span
-                key={i}
-                className="hero-floating-note"
-                aria-hidden="true"
-                animate={{ y: [-10, -30, -10], x: [0, (i % 2 === 0 ? 10 : -10), 0], opacity: [0.2, 0.5, 0.2] }}
-                transition={{ duration: 3 + i * 0.5, repeat: Infinity, delay: i * 0.6 }}
-                style={{
-                  position: 'absolute',
-                  top: `${20 + i * 15}%`,
-                  left: i % 2 === 0 ? '-8%' : '90%',
-                  fontSize: '1.2rem',
-                  color: 'rgba(255,255,255,0.15)',
-                }}
-              >
-                {note}
-              </motion.span>
-            ))}
           </motion.div>
 
           {/* Spotify swipeable & auto-scrolling carousel */}
@@ -313,33 +294,51 @@ const Hero = () => {
               ref={spotifyStripRef}
               onScroll={handleSpotifyScroll}
             >
-              {spotifyTracks.map((track, idx) => (
-                <div className="hero-spotify-item" key={track.id || idx} style={{ minHeight: '80px', background: 'var(--bg-card)' }}>
-                  {showIframe ? (
-                    <a
-                      href={`https://open.spotify.com/track/${track.id}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => analytics.clickSpotifyTrack(track)}
-                      style={{ width: '100%', height: '80px', borderRadius: '12px', display: 'flex', alignItems: 'center', padding: '0 16px', textDecoration: 'none', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', gap: '14px', transition: 'all 0.3s ease' }}
-                      className="custom-spotify-card"
-                    >
-                      <div style={{ width: '48px', height: '48px', borderRadius: '6px', background: 'linear-gradient(135deg, #1db954, #121212)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                        <FaSpotify style={{ color: 'white', fontSize: '24px' }} />
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, overflow: 'hidden' }}>
-                        <span style={{ color: 'var(--text-primary)', fontSize: '0.9rem', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{track.title}</span>
-                        <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{artistInfo.name} • Spotify</span>
-                      </div>
-                      <div style={{ padding: '6px 14px', borderRadius: '50px', background: 'transparent', border: '1px solid #1db954', color: '#1db954', fontSize: '0.75rem', fontWeight: 600, flexShrink: 0 }}>
-                        PLAY
-                      </div>
-                    </a>
-                  ) : (
-                    <div style={{ width: 32, height: 32, border: '3px solid rgba(229,9,20,0.2)', borderTopColor: '#e50914', borderRadius: '50%', animation: 'spin-slow 0.6s linear infinite', margin: '24px auto' }} />
-                  )}
-                </div>
-              ))}
+              {spotifyTracks.map((track, idx) => {
+                const hasCover = Boolean(track.cover) && !failedCovers[track.id];
+                return (
+                  <div className="hero-spotify-item" key={track.id || idx} style={{ minHeight: '80px', background: 'var(--bg-card)' }}>
+                    {showIframe ? (
+                      <a
+                        href={`https://open.spotify.com/track/${track.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => analytics.clickSpotifyTrack(track)}
+                        style={{ width: '100%', height: '80px', borderRadius: '12px', display: 'flex', alignItems: 'center', padding: '0 16px', textDecoration: 'none', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', gap: '14px', transition: 'all 0.3s ease' }}
+                        className="custom-spotify-card"
+                      >
+                        <div style={{ width: '48px', height: '48px', borderRadius: '8px', overflow: 'hidden', background: 'linear-gradient(135deg, #1db954, #121212)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, position: 'relative' }}>
+                          {hasCover ? (
+                            <img
+                              src={track.cover}
+                              alt={`${track.title} cover art`}
+                              width="48"
+                              height="48"
+                              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                              loading="lazy"
+                              decoding="async"
+                              onError={() =>
+                                setFailedCovers((prev) => ({ ...prev, [track.id]: true }))
+                              }
+                            />
+                          ) : (
+                            <FaSpotify style={{ color: 'white', fontSize: '24px' }} />
+                          )}
+                        </div>
+                        <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, overflow: 'hidden' }}>
+                          <span style={{ color: 'var(--text-primary)', fontSize: '0.9rem', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{track.title}</span>
+                          <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{track.artist || artistInfo.name} • Spotify</span>
+                        </div>
+                        <div style={{ padding: '6px 14px', borderRadius: '50px', background: 'rgba(29, 185, 84, 0.12)', border: '1px solid rgba(29, 185, 84, 0.5)', color: '#1db954', fontSize: '0.75rem', fontWeight: 700, flexShrink: 0 }}>
+                          PLAY
+                        </div>
+                      </a>
+                    ) : (
+                      <div style={{ width: 32, height: 32, border: '3px solid rgba(229,9,20,0.2)', borderTopColor: '#e50914', borderRadius: '50%', animation: 'spin-slow 0.6s linear infinite', margin: '24px auto' }} />
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
             {/* Pagination dots */}

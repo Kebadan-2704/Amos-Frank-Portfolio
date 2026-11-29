@@ -32,9 +32,27 @@ export const youtubeVideos = [
 
 // Spotify tracks
 export const spotifyTracks = [
-  { id: '1SEM8M8RDyH8Qt5E5eTwMy', title: 'Tere Saath' },
-  { id: '6oAD86UAm9STeojYu2HhGp', title: 'Ennai Yetrarulum Yesuve' },
-  { id: '2CFMpOyaT4MCAXzKONIvrI', title: 'Arpanithaen' },
+  {
+    id: '1SEM8M8RDyH8Qt5E5eTwMy',
+    title: 'Tere Saath',
+    artist: 'Sankar Raja Raj',
+    type: '2025',
+    cover: 'https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e023daa6fcf1269fbc083852e13',
+  },
+  {
+    id: '6oAD86UAm9STeojYu2HhGp',
+    title: 'Ennai Yetrarulum Yesuve',
+    artist: 'Sankar Raja Raj',
+    type: '2025',
+    cover: 'https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02ddcf1ea7f614732c6536f490',
+  },
+  {
+    id: '2CFMpOyaT4MCAXzKONIvrI',
+    title: 'Arpanithaen',
+    artist: 'Freddy John Samuel',
+    type: '2025',
+    cover: 'https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02f387d2bd145ebcbb4994b2d7',
+  },
 ];
 
 export const featuredVideoId = 'no_wi1H6k78';

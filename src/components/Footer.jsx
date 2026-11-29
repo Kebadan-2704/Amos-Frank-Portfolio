@@ -42,10 +42,7 @@ const Footer = () => {
         <motion.div className="footer-grid" variants={container} initial="hidden" animate={isInView ? 'visible' : 'hidden'}>
           <motion.div className="footer-brand" variants={item}>
             <div className="footer-logo">
-              <div aria-hidden="true" />
-              <div>
-                <span className="footer-logo-name">{(artistInfo.name.split(' ')[0] || '').toUpperCase()} <span className="text-accent">{(artistInfo.name.split(' ').slice(1).join(' ')).toUpperCase()}</span></span>
-              </div>
+              <span className="footer-logo-name">{(artistInfo.name.split(' ')[0] || '').toUpperCase()} <span className="text-accent">{(artistInfo.name.split(' ').slice(1).join(' ')).toUpperCase()}</span></span>
             </div>
             <p className="footer-brand-desc">
               Thank you for visiting. Connect with me on social media and stay
@@ -100,7 +97,7 @@ const Footer = () => {
         </motion.div>
 
         <motion.div className="footer-bottom" variants={item} initial="hidden" animate={isInView ? 'visible' : 'hidden'}>
-          <p>© {year} All rights reserved.</p>
+          <p>© {year} {artistInfo.name}. All rights reserved.</p>
         </motion.div>
       </div>
     </footer>

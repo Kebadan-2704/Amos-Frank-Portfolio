@@ -23,12 +23,12 @@ manifest.icons.forEach(icon => {
 // 2. Validate robots.txt
 const robots = fs.readFileSync('public/robots.txt', 'utf8');
 assert('robots.txt allows all', robots.includes('Allow: /'));
-assert('robots.txt points to https sitemap', robots.includes('Sitemap: https://amosfrank.com/sitemap.xml'));
+assert('robots.txt points to https sitemap', robots.includes('Sitemap: https://amos-frank.vercel.app/sitemap.xml'));
 
 // 3. Validate sitemap.xml
 const sitemap = fs.readFileSync('dist/sitemap.xml', 'utf8');
-assert('sitemap has https://amosfrank.com/', sitemap.includes('<loc>https://amosfrank.com/</loc>'));
-assert('sitemap has https://amosfrank.com/contact', sitemap.includes('<loc>https://amosfrank.com/contact</loc>'));
+assert('sitemap has https://amos-frank.vercel.app/', sitemap.includes('<loc>https://amos-frank.vercel.app/</loc>'));
+assert('sitemap has https://amos-frank.vercel.app/contact', sitemap.includes('<loc>https://amos-frank.vercel.app/contact</loc>'));
 assert('sitemap does not contain /about', !sitemap.includes('/about'));
 assert('sitemap does not contain /music', !sitemap.includes('/music'));
 

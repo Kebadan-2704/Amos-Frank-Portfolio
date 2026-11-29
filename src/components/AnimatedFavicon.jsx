@@ -12,7 +12,7 @@ const AnimatedFavicon = () => {
     img.src = '/amos-hero.jpg';
     
     let angle = 0;
-    let animationId;
+    let intervalId = null;
     let link = document.querySelector("link[rel*='icon']");
     if (!link) {
       link = document.createElement('link');
@@ -20,12 +20,14 @@ const AnimatedFavicon = () => {
       document.head.appendChild(link);
     }
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const draw = () => {
       // Pause animation when the tab is not visible to save CPU/battery
-      if (document.hidden) {
-        animationId = requestAnimationFrame(draw);
-        return;
-      }
+      if (document.hidden) return;
 
       const size = 64;
       const center = size / 2;
@@ -91,21 +93,26 @@ const AnimatedFavicon = () => {
       // Update favicon
       link.href = canvas.toDataURL('image/png');
       
-      angle += 0.04;
-      animationId = requestAnimationFrame(draw);
+      angle += 0.25;
+    };
+
+    const start = () => {
+      draw();
+      if (!prefersReducedMotion && !intervalId) {
+        intervalId = setInterval(draw, 140);
+      }
     };
 
     // Start when image loads or immediately if cached
     if (img.complete) {
-      draw();
+      start();
     } else {
-      img.onload = () => draw();
-      // If image fails, start with fallback
-      img.onerror = () => draw();
+      img.onload = start;
+      img.onerror = start;
     }
 
     return () => {
-      if (animationId) cancelAnimationFrame(animationId);
+      if (intervalId) clearInterval(intervalId);
     };
   }, []);
 

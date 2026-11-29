@@ -1,13 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FaMusic, FaBars, FaTimes, FaSun, FaMoon } from 'react-icons/fa';
-import { useTheme } from '../context/ThemeContext';
+import { FaMusic, FaBars, FaTimes } from 'react-icons/fa';
 import { usePortfolioData } from '../context/DataContext';
 import { artistInfo as staticArtistInfo } from '../data/tracks';
 import './Navbar.css';
 
 const Navbar = () => {
-  const { theme, toggleTheme } = useTheme();
   const { artistInfo: firestoreArtist } = usePortfolioData();
   const artistInfo = firestoreArtist || staticArtistInfo;
   const [scrolled, setScrolled] = useState(false);
@@ -125,13 +123,6 @@ const Navbar = () => {
         </div>
 
         <div className="navbar-right">
-          <button 
-            className="theme-toggle" 
-            onClick={toggleTheme} 
-            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-          >
-            {theme === 'dark' ? <FaSun /> : <FaMoon />}
-          </button>
           <div className="navbar-music-bars" aria-hidden="true">
             <span /><span /><span />
           </div>

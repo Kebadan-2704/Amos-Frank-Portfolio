@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 import './CustomCursor.css';
 
+const INTERACTIVE_SELECTOR =
+  'a, button, input, textarea, [role="button"], .music-card, .carousel-thumb, .music-filter-btn, .spotify-release-card, .contact-info-chip, .contact-info-social, .hero-social-link, .footer-social';
+
 const CustomCursor = () => {
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false);
@@ -25,6 +28,10 @@ const CustomCursor = () => {
     if (typeof window === 'undefined' || 'ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) return;
 
     const move = (e) => {
+      if (e.target && e.target.tagName === 'IFRAME') {
+        setHidden(true);
+        return;
+      }
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
       setHidden(false);
@@ -33,22 +40,26 @@ const CustomCursor = () => {
     const up = () => setClicked(false);
     const leave = () => setHidden(true);
     const enter = () => setHidden(false);
+    const handleBlur = () => setHidden(true);
 
     window.addEventListener('mousemove', move);
     window.addEventListener('mousedown', down);
     window.addEventListener('mouseup', up);
+    window.addEventListener('blur', handleBlur);
     document.addEventListener('mouseleave', leave);
     document.addEventListener('mouseenter', enter);
 
-    // Use event delegation on the document body instead of attaching listeners
-    // to every interactive element. This avoids the memory leak from the
-    // MutationObserver re-querying and re-attaching listeners on every DOM change.
     const handleMouseOver = (e) => {
-      const target = e.target.closest('a, button, input, textarea, .music-card, .carousel-thumb, .music-filter-btn');
+      if (e.target && e.target.tagName === 'IFRAME') {
+        setHidden(true);
+        setHovered(false);
+        return;
+      }
+      const target = e.target.closest?.(INTERACTIVE_SELECTOR);
       if (target) setHovered(true);
     };
     const handleMouseOut = (e) => {
-      const target = e.target.closest('a, button, input, textarea, .music-card, .carousel-thumb, .music-filter-btn');
+      const target = e.target.closest?.(INTERACTIVE_SELECTOR);
       if (target) setHovered(false);
     };
 
@@ -59,6 +70,7 @@ const CustomCursor = () => {
       window.removeEventListener('mousemove', move);
       window.removeEventListener('mousedown', down);
       window.removeEventListener('mouseup', up);
+      window.removeEventListener('blur', handleBlur);
       document.removeEventListener('mouseleave', leave);
       document.removeEventListener('mouseenter', enter);
       document.removeEventListener('mouseover', handleMouseOver);

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
-import { FaPlay, FaTimes, FaYoutube, FaChevronLeft, FaChevronRight, FaMusic, FaSpotify } from 'react-icons/fa';
+import { FaPlay, FaTimes, FaYoutube, FaChevronLeft, FaChevronRight, FaMusic, FaSpotify, FaExternalLinkAlt, FaHeadphones } from 'react-icons/fa';
 import { youtubeVideos as staticVideos, spotifyTracks as staticSpotify, getThumbnail, featuredVideoId as staticFeaturedId, artistInfo as staticArtistInfo } from '../data/tracks';
 import { usePortfolioData } from '../context/DataContext';
 import useIsHoverDevice from '../hooks/useIsHoverDevice';
@@ -22,6 +22,8 @@ const MusicPage = () => {
   const [activeTab, setActiveTab] = useState('all');
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [featuredVideo, setFeaturedVideo] = useState(fsFeaturedId || staticFeaturedId);
+  const [activePreviewId, setActivePreviewId] = useState(null);
+  const [failedCovers, setFailedCovers] = useState({});
   const [showCount, setShowCount] = useState(9);
   const carouselRef = useRef(null);
   const modalRef = useRef(null);
@@ -30,18 +32,16 @@ const MusicPage = () => {
   const isInView = useInView(ref, { once: true, margin: '-50px' });
   const isHover = useIsHoverDevice();
 
-  // Delay Spotify iframe renders to prevent GPU compositor crash during route transition
-  const [showIframes, setShowIframes] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setShowIframes(true), 800);
-    return () => clearTimeout(timer);
-  }, []);
+    if (fsFeaturedId) {
+      setFeaturedVideo(fsFeaturedId);
+    }
+  }, [fsFeaturedId]);
 
   const filteredVideos = activeTab === 'all'
     ? youtubeVideos
     : youtubeVideos.filter(v => v.category === activeTab);
 
-  const visibleVideos = filteredVideos.slice(0, showCount);
   const featured = youtubeVideos.find(v => v.id === featuredVideo) || youtubeVideos[0];
 
   const scrollCarousel = (dir) => {
@@ -62,7 +62,6 @@ const MusicPage = () => {
       if (e.key === 'Escape') {
         closeModal();
       }
-      // Basic focus trap
       if (e.key === 'Tab' && closeButtonRef.current) {
         e.preventDefault();
         closeButtonRef.current.focus();
@@ -70,9 +69,7 @@ const MusicPage = () => {
     };
 
     document.addEventListener('keydown', handleKeyDown);
-    // Lock body scroll when modal is open
     document.body.style.overflow = 'hidden';
-    // Focus the close button when modal opens
     setTimeout(() => closeButtonRef.current?.focus(), 100);
 
     return () => {
@@ -80,6 +77,127 @@ const MusicPage = () => {
       document.body.style.overflow = '';
     };
   }, [selectedVideo, closeModal]);
+
+  const renderSpotifySection = (inline = false) => (
+    <motion.div
+      className={`music-spotify${inline ? ' music-spotify--inline' : ''}`}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+    >
+      <div className="spotify-section-header">
+        <h3 className="music-section-label music-section-label--spotify">
+          <FaSpotify /> Spotify Releases
+        </h3>
+        <span className="spotify-count-pill">
+          {spotifyTracks.length} {spotifyTracks.length === 1 ? 'Release' : 'Releases'} • Streaming
+        </span>
+      </div>
+
+      <div className="spotify-grid">
+        {spotifyTracks.map((track, i) => {
+          const isPreviewing = activePreviewId === track.id;
+          const hasCover = Boolean(track.cover) && !failedCovers[track.id];
+          const trackNum = String(i + 1).padStart(2, '0');
+
+          return (
+            <article
+              key={track.id}
+              className={`spotify-release-card${isPreviewing ? ' is-previewing' : ''}`}
+              style={{ animation: `fadeUp 0.4s ease ${i * 0.1}s both` }}
+            >
+              {hasCover && (
+                <div
+                  className="spotify-card-backdrop"
+                  style={{ backgroundImage: `url(${track.cover})` }}
+                  aria-hidden="true"
+                />
+              )}
+
+              <div className="spotify-card-stage">
+                <div className="spotify-card-top">
+                  <span className="spotify-track-index">{trackNum}</span>
+                  <span className="spotify-brand-chip">
+                    <FaSpotify aria-hidden="true" /> Spotify
+                  </span>
+                </div>
+
+                <div className="spotify-sleeve-wrap">
+                  <div className="spotify-vinyl-disc" aria-hidden="true" />
+                  <div className="spotify-cover-frame">
+                    {hasCover ? (
+                      <img
+                        src={track.cover}
+                        alt={`${track.title} cover art`}
+                        className="spotify-cover-img"
+                        loading="lazy"
+                        decoding="async"
+                        onError={() =>
+                          setFailedCovers((prev) => ({ ...prev, [track.id]: true }))
+                        }
+                      />
+                    ) : (
+                      <div className="spotify-cover-fallback">
+                        <FaSpotify />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="spotify-card-body">
+                <h4 className="spotify-card-title">{track.title}</h4>
+                <p className="spotify-card-meta">
+                  {track.artist || artistInfo.name} • {track.type || 'Single'}
+                </p>
+
+                <div className="spotify-card-actions">
+                  <a
+                    href={`https://open.spotify.com/track/${track.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => analytics.clickSpotifyTrack(track)}
+                    className="spotify-listen-btn"
+                  >
+                    <FaPlay className="spotify-listen-play-icon" aria-hidden="true" />
+                    <span>Listen on Spotify</span>
+                    <FaExternalLinkAlt className="spotify-listen-ext-icon" aria-hidden="true" />
+                  </a>
+
+                  <button
+                    type="button"
+                    className={`spotify-preview-btn${isPreviewing ? ' active' : ''}`}
+                    aria-expanded={isPreviewing}
+                    aria-label={isPreviewing ? `Hide preview for ${track.title}` : `Preview ${track.title}`}
+                    onClick={() =>
+                      setActivePreviewId((prev) => (prev === track.id ? null : track.id))
+                    }
+                  >
+                    <FaHeadphones aria-hidden="true" />
+                    <span>{isPreviewing ? 'Hide' : 'Preview'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {isPreviewing && (
+                <div className="spotify-preview-embed">
+                  <iframe
+                    title={`Spotify Preview: ${track.title}`}
+                    src={`https://open.spotify.com/embed/track/${track.id}?theme=0`}
+                    width="100%"
+                    height="152"
+                    frameBorder="0"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    loading="lazy"
+                  />
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
+    </motion.div>
+  );
 
   return (
     <section id="music" className="music-page" ref={ref}>
@@ -91,7 +209,7 @@ const MusicPage = () => {
           <p className="section-description">Dive into the complete collection of tracks, music videos, and collaborations.</p>
         </motion.div>
 
-    {/* Filter Tabs */}
+        {/* Filter Tabs */}
         <motion.div className="music-filters" role="tablist" aria-label="Filter music by category" initial={{ opacity: 0, y: 20 }} animate={isInView ? { opacity: 1, y: 0 } : {}} transition={{ delay: 0.2, duration: 0.5 }}>
           {categories.map(cat => (
             <button
@@ -107,39 +225,7 @@ const MusicPage = () => {
         </motion.div>
 
         {activeTab === 'spotify' ? (
-          <motion.div className="music-spotify" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <h3 className="music-section-label"><FaSpotify /> Spotify Tracks</h3>
-            <div className="spotify-grid">
-              {spotifyTracks.map((track, i) => (
-                <div
-                  key={track.id}
-                  className="spotify-embed-wrapper"
-                  style={{ animation: `fadeUp 0.4s ease ${i * 0.1}s both`, minHeight: '152px', background: 'var(--bg-secondary)', borderRadius: '12px' }}
-                >
-                  <a
-                    href={`https://open.spotify.com/track/${track.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => analytics.clickSpotifyTrack(track)}
-                    style={{ width: '100%', height: '100%', minHeight: '152px', borderRadius: '12px', display: 'flex', flexDirection: 'column', padding: '24px', textDecoration: 'none', background: 'var(--bg-elevated)', border: '1px solid rgba(255,255,255,0.08)', transition: 'all 0.3s ease', position: 'relative', overflow: 'hidden' }}
-                    className="custom-musicpage-card"
-                  >
-                    <FaSpotify style={{ color: '#1db954', fontSize: '32px', marginBottom: '16px' }} />
-                    <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1 }}>
-                      <span style={{ color: 'var(--text-primary)', fontSize: '1.2rem', fontWeight: 700, marginBottom: '4px', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{track.title}</span>
-                      <span style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{artistInfo.name} • {artistInfo.tagline}</span>
-                    </div>
-                    <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', gap: '8px', color: '#1db954', fontSize: '0.85rem', fontWeight: 600 }}>
-                      <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'rgba(29, 185, 84, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <FaPlay style={{ fontSize: '12px', marginLeft: '2px' }} />
-                      </div>
-                      Listen on Spotify
-                    </div>
-                  </a>
-                </div>
-              ))}
-            </div>
-          </motion.div>
+          renderSpotifySection(false)
         ) : (
           <>
             {/* Featured Video Player */}
@@ -161,7 +247,7 @@ const MusicPage = () => {
               <div className="carousel-wrapper">
                 <button className="carousel-nav carousel-prev" onClick={() => scrollCarousel(-1)} aria-label="Previous videos"><FaChevronLeft /></button>
                 <div className="carousel-track" ref={carouselRef}>
-                  {youtubeVideos.slice(0, 10).map(video => (
+                  {youtubeVideos.map(video => (
                     <div
                       key={video.id}
                       className={`carousel-thumb ${featuredVideo === video.id ? 'active' : ''}`}
@@ -239,6 +325,8 @@ const MusicPage = () => {
                 </div>
               )}
             </>
+
+            {activeTab === 'all' && renderSpotifySection(true)}
           </>
         )}
 

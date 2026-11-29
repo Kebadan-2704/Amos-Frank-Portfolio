@@ -12,34 +12,33 @@
     <meta name="description" content="Official portfolio of Amos Frank — Keyboardist, bassist, and music producer in Coimbatore, India. Watch music videos, stream tracks, and book sessions." />
     <meta name="keywords" content="Amos Frank, keyboardist Coimbatore, music producer Coimbatore, bass guitarist Coimbatore, Musik Hub, keyboard classes Coimbatore, music production India" />
     <meta name="author" content="Amos Frank" />
-    <link rel="canonical" href="https://amosfrank.com/" />
+    <link rel="canonical" href="https://amos-frank.vercel.app/" />
     
     <!-- Open Graph (Static Fallback) -->
     <meta property="og:title" content="Amos Frank | Keyboardist, Music Producer &amp; Teacher" />
     <meta property="og:description" content="Official portfolio of Amos Frank — Keyboardist, bassist, and music producer in Coimbatore, India. Watch music videos, stream tracks, and book sessions." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://amosfrank.com/og-image.jpg" />
+    <meta property="og:image" content="https://amos-frank.vercel.app/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Amos Frank - Keyboardist, Music Producer &amp; Educator" />
-    <meta property="og:url" content="https://amosfrank.com/" />
+    <meta property="og:url" content="https://amos-frank.vercel.app/" />
     <meta property="og:site_name" content="Amos Frank" />
     <meta property="og:locale" content="en_IN" />
 
     <!-- Twitter Cards (Static Fallback) -->
     <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://amosfrank.com/" />
+    <meta property="twitter:url" content="https://amos-frank.vercel.app/" />
     <meta property="twitter:title" content="Amos Frank | Keyboardist, Music Producer &amp; Teacher" />
     <meta property="twitter:description" content="Official portfolio of Amos Frank — Keyboardist, bassist, and music producer in Coimbatore, India." />
-    <meta property="twitter:image" content="https://amosfrank.com/og-image.jpg" />
+    <meta property="twitter:image" content="https://amos-frank.vercel.app/og-image.jpg" />
 
     <!-- Geographic Entities -->
     <meta name="geo.region" content="IN-TN" />
     <meta name="geo.placename" content="Coimbatore" />
     
     <!-- Theme & PWA -->
-    <meta name="theme-color" content="#7C3AED" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0a0a0a" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -60,9 +59,8 @@
     <script>
       (function() {
         try {
-          var savedTheme = localStorage.getItem('theme');
-          var systemTheme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-          document.documentElement.setAttribute('data-theme', savedTheme || systemTheme);
+          localStorage.removeItem('theme');
+          document.documentElement.setAttribute('data-theme', 'dark');
         } catch (e) {}
       })();
     </script>

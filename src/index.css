@@ -89,51 +89,6 @@
   --z-cursor: 9999;
 }
 
-/* ---- Light Theme (Vibrant & Alive) ---- */
-[data-theme="light"] {
-  /* Backgrounds — Warm cream tones, NOT hospital grey */
-  --bg-primary: #FFFBF5;
-  --bg-secondary: #FFF8F0;
-  --bg-tertiary: #FFF0E5;
-  --bg-card: #ffffff;
-  --bg-elevated: #ffffff;
-
-  /* Accent Colors — Electric Violet → Magenta Pink */
-  --accent-primary: #7C3AED;
-  --accent-hover: #9333EA;
-  --accent-glow: #A855F7;
-  --accent-dark: #5B21B6;
-  --accent-gradient: linear-gradient(135deg, #7C3AED 0%, #EC4899 50%, #F97316 100%);
-  --accent-gradient-hover: linear-gradient(135deg, #9333EA 0%, #F472B6 50%, #FB923C 100%);
-  --accent-subtle: rgba(124, 58, 237, 0.06);
-  --accent-subtle-border: rgba(124, 58, 237, 0.15);
-
-  /* Text — Rich, contrasty */
-  --text-primary: #1a1025;
-  --text-secondary: #4a3f5c;
-  --text-muted: #7c7291;
-  --text-accent: #7C3AED;
-
-  /* Glassmorphism — Warm tinted glass */
-  --glass-bg: rgba(255, 255, 255, 0.75);
-  --glass-bg-light: rgba(255, 248, 240, 0.65);
-  --glass-border: rgba(124, 58, 237, 0.08);
-  --glass-border-hover: rgba(124, 58, 237, 0.2);
-  --glass-shadow: 0 8px 32px rgba(124, 58, 237, 0.06);
-
-  /* Shadows — Colored undertones */
-  --shadow-sm: 0 2px 8px rgba(124, 58, 237, 0.06);
-  --shadow-md: 0 4px 16px rgba(124, 58, 237, 0.08);
-  --shadow-lg: 0 8px 32px rgba(124, 58, 237, 0.1);
-  --shadow-xl: 0 16px 48px rgba(124, 58, 237, 0.12);
-  --shadow-glow: 0 0 20px rgba(124, 58, 237, 0.15);
-  --shadow-glow-intense: 0 0 40px rgba(236, 72, 153, 0.2);
-}
-
-[data-theme="light"] body::after {
-  opacity: 0; /* No film grain on light mode — it's meant to be clean & bright */
-}
-
 /* ---- Global Reset & Base ---- */
 *,
 *::before,
@@ -142,14 +97,6 @@
   padding: 0;
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
-}
-
-/* Smooth theme transition animation (Feature 12) */
-html.theme-transitioning,
-html.theme-transitioning *,
-html.theme-transitioning *::before,
-html.theme-transitioning *::after {
-  transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, fill 0.5s ease !important;
 }
 
 html {
@@ -277,10 +224,6 @@ h1, h2, h3, h4, h5, h6 {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-}
-
-[data-theme="light"] .section-subtitle {
-  color: var(--accent-primary);
 }
 
 .section-subtitle::before,
@@ -653,75 +596,3 @@ button:focus-visible {
   }
 }
 
-/* ======================================================
-   LIGHT THEME — COMPONENT-LEVEL OVERRIDES
-   Making every element vibrant and alive
-   ====================================================== */
-
-/* --- Buttons in Light Mode --- */
-[data-theme="light"] .btn-primary {
-  box-shadow: 0 4px 15px color-mix(in srgb, var(--accent-primary) 30%, transparent), 0 2px 8px color-mix(in srgb, var(--accent-glow) 20%, transparent);
-}
-[data-theme="light"] .btn-primary:hover {
-  box-shadow: 0 8px 30px color-mix(in srgb, var(--accent-primary) 40%, transparent), 0 0 60px color-mix(in srgb, var(--accent-glow) 15%, transparent);
-}
-[data-theme="light"] .btn-outline {
-  border: 2px solid var(--accent-subtle-border);
-  color: var(--text-primary);
-}
-[data-theme="light"] .btn-outline:hover {
-  background: var(--accent-subtle);
-  border-color: color-mix(in srgb, var(--accent-primary) 40%, transparent);
-  box-shadow: 0 8px 25px color-mix(in srgb, var(--accent-primary) 12%, transparent);
-}
-[data-theme="light"] .btn-outline::after {
-  background: linear-gradient(135deg, transparent 30%, color-mix(in srgb, var(--accent-primary) 30%, transparent) 50%, transparent 70%);
-}
-
-/* --- Glass Cards in Light Mode --- */
-[data-theme="light"] .glass-card {
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-md);
-}
-[data-theme="light"] .glass-card:hover {
-  border-color: var(--glass-border-hover);
-  box-shadow: var(--shadow-lg), var(--shadow-glow);
-}
-
-/* --- Glow Elements --- */
-[data-theme="light"] .glow-line {
-  background: var(--accent-gradient);
-  box-shadow: var(--shadow-glow), var(--shadow-glow-intense);
-}
-
-/* --- Section Subtitles --- */
-[data-theme="light"] .section-subtitle::before,
-[data-theme="light"] .section-subtitle::after {
-  background: var(--accent-primary);
-}
-
-/* --- Selection --- */
-[data-theme="light"] ::selection {
-  background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
-  color: var(--text-primary);
-}
-
-/* --- Scrollbar --- */
-[data-theme="light"] html {
-  scrollbar-color: #7C3AED #FFF8F0;
-}
-[data-theme="light"] html::-webkit-scrollbar-track {
-  background: #FFF8F0;
-}
-[data-theme="light"] html::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #7C3AED, #EC4899);
-}
-[data-theme="light"] html::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #9333EA, #F472B6);
-}
-
-/* --- Focus styles --- */
-[data-theme="light"] *:focus-visible {
-  outline-color: var(--accent-primary);
-}

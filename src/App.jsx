@@ -10,7 +10,6 @@ import { HelmetProvider } from 'react-helmet-async';
 import SEO from './components/SEO';
 import AnimatedFavicon from './components/AnimatedFavicon';
 import Preloader from './components/Preloader';
-import { ThemeProvider } from './context/ThemeContext';
 import { DataProvider } from './context/DataContext';
 
 import HomePage from './pages/HomePage';
@@ -58,40 +57,54 @@ const AnimatedRoutes = () => {
 };
 
 function App({ isSSR = false, RouterComponent = Router, routerProps = {}, helmetContext = {} }) {
-  const [showPreloader, setShowPreloader] = useState(!isSSR);
+  const [showPreloader, setShowPreloader] = useState(() => {
+    if (isSSR || typeof window === 'undefined') return false;
+    try {
+      return !sessionStorage.getItem('amos_preloader_shown');
+    } catch {
+      return false;
+    }
+  });
+
+  const handlePreloaderComplete = () => {
+    try {
+      sessionStorage.setItem('amos_preloader_shown', '1');
+    } catch {
+      // Ignore storage restrictions
+    }
+    setShowPreloader(false);
+  };
 
   return (
-    <ThemeProvider>
-      <HelmetProvider context={helmetContext}>
-        <DataProvider>
-          <ErrorBoundary>
-            <AnimatedFavicon />
-            {!isSSR && showPreloader && <Preloader onComplete={() => setShowPreloader(false)} />}
-            <RouterComponent {...routerProps}>
-              <SEO />
-              {/* Skip to content link for keyboard/screen-reader users */}
-              <a href="#main-content" className="skip-link"
-                onFocus={(e) => e.target.style.top = '0'}
-                onBlur={(e) => e.target.style.top = '-100%'}
-              >
-                Skip to Content
-              </a>
+    <HelmetProvider context={helmetContext}>
+      <DataProvider>
+        <ErrorBoundary>
+          <AnimatedFavicon />
+          {!isSSR && showPreloader && <Preloader onComplete={handlePreloaderComplete} />}
+          <RouterComponent {...routerProps}>
+            <SEO />
+            {/* Skip to content link for keyboard/screen-reader users */}
+            <a href="#main-content" className="skip-link"
+              onFocus={(e) => e.target.style.top = '0'}
+              onBlur={(e) => e.target.style.top = '-100%'}
+            >
+              Skip to Content
+            </a>
 
-              <ScrollToTopOnNav />
-              <div className="app-wrapper">
-                <CustomCursor />
-                <Navbar />
-                <main id="main-content">
-                  <AnimatedRoutes />
-                </main>
-                <Footer />
-                <ScrollToTop />
-              </div>
-            </RouterComponent>
-          </ErrorBoundary>
-        </DataProvider>
-      </HelmetProvider>
-    </ThemeProvider>
+            <ScrollToTopOnNav />
+            <div className="app-wrapper">
+              <CustomCursor />
+              <Navbar />
+              <main id="main-content">
+                <AnimatedRoutes />
+              </main>
+              <Footer />
+              <ScrollToTop />
+            </div>
+          </RouterComponent>
+        </ErrorBoundary>
+      </DataProvider>
+    </HelmetProvider>
   );
 }
 

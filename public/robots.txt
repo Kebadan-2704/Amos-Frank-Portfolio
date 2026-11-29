@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Sitemaps
-Sitemap: https://amosfrank.com/sitemap.xml
+Sitemap: https://amos-frank.vercel.app/sitemap.xml

@@ -1,18 +1,23 @@
 import { useState, useRef, useCallback, useMemo } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { FaUser, FaEnvelope, FaPhone, FaCommentDots, FaPaperPlane, FaMapMarkerAlt, FaInstagram, FaMusic, FaCheckCircle, FaExclamationTriangle, FaWhatsapp } from 'react-icons/fa';
-import { artistInfo } from '../data/tracks';
+import { artistInfo as staticArtistInfo } from '../data/tracks';
+import { usePortfolioData } from '../context/DataContext';
 import useIsHoverDevice from '../hooks/useIsHoverDevice';
 import analytics from '../utils/analytics';
 import './Contact.css';
 
 // Web3Forms — Free, no signup. Get your key at https://web3forms.com (just enter your email)
-const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY || '';
+const WEB3FORMS_KEY = (import.meta.env.VITE_WEB3FORMS_KEY || '').trim();
+const HAS_WEB3FORMS = Boolean(WEB3FORMS_KEY && WEB3FORMS_KEY !== 'your_access_key_here');
 
 const Contact = () => {
+  const { artistInfo: firestoreArtist } = usePortfolioData();
+  const artistInfo = firestoreArtist || staticArtistInfo;
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState(null); // null | 'success' | 'error' | 'validation'
+  const [submitStatus, setSubmitStatus] = useState(null); // null | 'success' | 'mailto' | 'error' | 'validation'
+  const [validationMessage, setValidationMessage] = useState('');
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-60px' });
   const isHover = useIsHoverDevice();
@@ -32,11 +37,34 @@ const Contact = () => {
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitStatus(null);
+    setValidationMessage('');
 
-    // Basic email validation
+    const trimmedName = formData.name.trim();
+    const trimmedEmail = formData.email.trim();
+    const trimmedMessage = formData.message.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
+
+    if (!trimmedName) {
       setIsSubmitting(false);
+      setValidationMessage('Please enter your name.');
+      setSubmitStatus('validation');
+      analytics.submitContactForm('validation_error');
+      setTimeout(() => setSubmitStatus(null), 5000);
+      return;
+    }
+
+    if (!emailRegex.test(trimmedEmail)) {
+      setIsSubmitting(false);
+      setValidationMessage('Please enter a valid email address.');
+      setSubmitStatus('validation');
+      analytics.submitContactForm('validation_error');
+      setTimeout(() => setSubmitStatus(null), 5000);
+      return;
+    }
+
+    if (!trimmedMessage) {
+      setIsSubmitting(false);
+      setValidationMessage('Please enter your message.');
       setSubmitStatus('validation');
       analytics.submitContactForm('validation_error');
       setTimeout(() => setSubmitStatus(null), 5000);
@@ -44,17 +72,17 @@ const Contact = () => {
     }
 
     try {
-      if (WEB3FORMS_KEY) {
+      if (HAS_WEB3FORMS) {
         const response = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             access_key: WEB3FORMS_KEY,
-            name: formData.name,
-            email: formData.email,
-            phone: formData.phone,
-            message: formData.message,
-            subject: `Portfolio Contact from ${formData.name}`,
+            name: trimmedName,
+            email: trimmedEmail,
+            phone: formData.phone.trim(),
+            message: trimmedMessage,
+            subject: `Portfolio Contact from ${trimmedName}`,
             from_name: `${artistInfo.name} Portfolio`,
           }),
         });
@@ -69,17 +97,16 @@ const Contact = () => {
           analytics.submitContactForm('api_error');
         }
       } else {
-        const subject = encodeURIComponent(`Portfolio Contact from ${formData.name}`);
+        const subject = encodeURIComponent(`Portfolio Contact from ${trimmedName}`);
         const body = encodeURIComponent(
-          `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\n\nMessage:\n${formData.message}`
+          `Name: ${trimmedName}\nEmail: ${trimmedEmail}\nPhone: ${formData.phone.trim()}\n\nMessage:\n${trimmedMessage}`
         );
         window.open(`mailto:${artistInfo.contact.email}?subject=${subject}&body=${body}`, '_self');
-        setSubmitStatus('success');
+        setSubmitStatus('mailto');
         analytics.submitContactForm('mailto_fallback');
-        setFormData({ name: '', email: '', phone: '', message: '' });
       }
 
-      setTimeout(() => setSubmitStatus(null), 5000);
+      setTimeout(() => setSubmitStatus(null), 6000);
     } catch (error) {
       console.error('Contact form error:', error);
       setSubmitStatus('error');
@@ -88,7 +115,7 @@ const Contact = () => {
     } finally {
       setIsSubmitting(false);
     }
-  }, [formData]);
+  }, [formData, artistInfo]);
 
   const container = {
     hidden: { opacity: 0 },
@@ -201,14 +228,15 @@ const Contact = () => {
             {/* ARIA Live Region for Screen Readers */}
             <div aria-live="polite" className="sr-only">
               {submitStatus === 'success' && 'Your message was successfully sent!'}
-              {submitStatus === 'validation' && 'Please enter a valid email address.'}
+              {submitStatus === 'mailto' && 'Your email app was opened with your message. Please click send there to complete your inquiry.'}
+              {submitStatus === 'validation' && validationMessage}
               {submitStatus === 'error' && 'There was a network error sending your message. Please try again.'}
             </div>
 
             {[
-              { icon: FaUser, name: 'name', type: 'text', placeholder: 'Your Name', required: true },
-              { icon: FaEnvelope, name: 'email', type: 'email', placeholder: 'Your Email', required: true },
-              { icon: FaPhone, name: 'phone', type: 'tel', placeholder: 'Phone Number' },
+              { icon: FaUser, name: 'name', type: 'text', placeholder: 'Your Name', autoComplete: 'name', required: true },
+              { icon: FaEnvelope, name: 'email', type: 'email', placeholder: 'Your Email', autoComplete: 'email', required: true },
+              { icon: FaPhone, name: 'phone', type: 'tel', placeholder: 'Phone Number', autoComplete: 'tel' },
             ].map(field => (
               <div key={field.name} className="contact-form-group">
                 <label htmlFor={`contact-${field.name}`} className="sr-only">{field.placeholder}</label>
@@ -216,9 +244,10 @@ const Contact = () => {
                 <input
                   type={field.type} name={field.name} placeholder={field.placeholder}
                   value={formData[field.name]} onChange={handleChange}
+                  autoComplete={field.autoComplete}
                   required={field.required} id={`contact-${field.name}`}
                   aria-label={field.placeholder}
-                  aria-invalid={field.name === 'email' && submitStatus === 'error' ? 'true' : 'false'}
+                  aria-invalid={submitStatus === 'validation' && field.required && !formData[field.name].trim() ? 'true' : 'false'}
                 />
                 <div className="input-focus-bar" />
               </div>
@@ -232,6 +261,7 @@ const Contact = () => {
                 value={formData.message} onChange={handleChange}
                 required rows={5} id="contact-message"
                 aria-label="Your Message"
+                aria-invalid={submitStatus === 'validation' && !formData.message.trim() ? 'true' : 'false'}
               />
               <div className="input-focus-bar" />
             </div>
@@ -247,8 +277,10 @@ const Contact = () => {
                 <span className="contact-spinner" aria-label="Sending message..." />
               ) : submitStatus === 'success' ? (
                 <><FaCheckCircle aria-hidden="true" /> Message Sent!</>
+              ) : submitStatus === 'mailto' ? (
+                <><FaEnvelope aria-hidden="true" /> Email App Opened — Send to Finish</>
               ) : submitStatus === 'validation' ? (
-                <><FaExclamationTriangle aria-hidden="true" /> Invalid Email</>
+                <><FaExclamationTriangle aria-hidden="true" /> {validationMessage || 'Check Required Fields'}</>
               ) : submitStatus === 'error' ? (
                 <><FaExclamationTriangle aria-hidden="true" /> Network Error — Retry</>
               ) : (

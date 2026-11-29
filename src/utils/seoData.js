@@ -1,7 +1,6 @@
-import { faqs } from '../data/faqs.js';
 import { youtubeVideos, spotifyTracks } from '../data/tracks.js';
 
-export const BASE_URL = 'https://amosfrank.com';
+export const BASE_URL = 'https://amos-frank.vercel.app';
 
 export const getPersonSchema = (artistInfo) => ({
   '@context': 'https://schema.org',
@@ -84,20 +83,6 @@ export const getProfilePageSchema = (artistInfo) => ({
       },
     ],
   },
-});
-
-export const getFaqSchema = () => ({
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  '@id': `${BASE_URL}/#faq`,
-  mainEntity: faqs.map((faq) => ({
-    '@type': 'Question',
-    name: faq.question,
-    acceptedAnswer: {
-      '@type': 'Answer',
-      text: faq.answer,
-    },
-  })),
 });
 
 export const getVideoSchemaList = (videos = youtubeVideos, artistInfo) =>
