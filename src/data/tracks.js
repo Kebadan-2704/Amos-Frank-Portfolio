@@ -2,6 +2,7 @@
 // All YouTube video IDs and Spotify track IDs
 
 export const youtubeVideos = [
+  { id: 'G8f3KTMsxGg', title: 'Magimai', artist: 'Benny John Joseph Ft. Gracia Betty Edith', category: 'original' },
   { id: 'no_wi1H6k78', title: 'Samadhaanam Odhum', artist: 'Benny John Joseph', category: 'original' },
   { id: 'Rppzop-SUy4', title: 'Arpudhamaana Naamame', artist: 'Benny John Joseph', category: 'original' },
   { id: 'XYZawVrF3z4', title: 'Vetkapattupovathillai', artist: 'Zac Robert', category: 'original' },
@@ -55,7 +56,7 @@ export const spotifyTracks = [
   },
 ];
 
-export const featuredVideoId = 'no_wi1H6k78';
+export const featuredVideoId = 'G8f3KTMsxGg';
 
 export const artistInfo = {
   name: 'Amos Frank',
@@ -65,8 +66,8 @@ export const artistInfo = {
   bio: ` A music producer, performer, and educator with over 20 years of musical experience. I started my journey at the age of 10 and have been performing professionally for over 11 years across a wide range of genres.\n\nI specialize in keyboard, bass guitar, and music production, and I’m passionate about creating music that connects—whether it’s on stage, in the studio, or in the classroom.`,
   bioExtended: `Inspired by artists like Snarky Puppy, Cory Henry, Jacob Collier, Bruno Mars, and Israel Houghton, my style blends groove, harmony, and modern production.\n\nThrough my music school, Musik Hub, I help students grow into confident, creative musicians while also working with artists and clients to bring their musical ideas to life.`,
   stats: {
-    tracks: 29,
-    videos: 26,
+    tracks: 30,
+    videos: 27,
     spotifyTracks: 3,
     yearsPerforming: 11,
     yearsActive: 20,

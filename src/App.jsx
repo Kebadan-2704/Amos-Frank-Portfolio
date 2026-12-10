@@ -1,4 +1,4 @@
-import { useState, Suspense, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -58,22 +58,20 @@ const AnimatedRoutes = () => {
 
 function App({ isSSR = false, RouterComponent = Router, routerProps = {}, helmetContext = {} }) {
   const [showPreloader, setShowPreloader] = useState(() => {
-    if (isSSR || typeof window === 'undefined') return false;
-    try {
-      return !sessionStorage.getItem('amos_preloader_shown');
-    } catch {
-      return false;
-    }
+    if (isSSR || typeof document === 'undefined') return false;
+    const rootEl = document.getElementById('root');
+    return !(rootEl && rootEl.hasChildNodes());
   });
 
-  const handlePreloaderComplete = () => {
-    try {
-      sessionStorage.setItem('amos_preloader_shown', '1');
-    } catch {
-      // Ignore storage restrictions
+  useEffect(() => {
+    if (!isSSR) {
+      setShowPreloader(true);
     }
+  }, [isSSR]);
+
+  const handlePreloaderComplete = useCallback(() => {
     setShowPreloader(false);
-  };
+  }, []);
 
   return (
     <HelmetProvider context={helmetContext}>

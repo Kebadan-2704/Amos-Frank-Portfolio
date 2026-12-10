@@ -1,8 +1,44 @@
 .preloader {
   position: fixed; inset: 0; z-index: var(--z-preloader);
-  background: #050505; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 24px; text-align: center; overflow: hidden;
+  background: transparent;
 }
-.preloader::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(229,9,20,0.06) 0%, transparent 60%); }
+.preloader--exiting {
+  pointer-events: none;
+}
+
+/* Split Stage Curtains */
+.preloader-curtain {
+  position: absolute; left: 0; right: 0; height: 51%;
+  background: #050505; overflow: hidden; z-index: 1;
+  will-change: transform;
+}
+.preloader-curtain-top { top: 0; }
+.preloader-curtain-bottom { bottom: 0; }
+
+.preloader-curtain::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(229, 9, 20, 0.85), rgba(255, 110, 110, 0.95), rgba(229, 9, 20, 0.85), transparent);
+  box-shadow: 0 0 18px rgba(229, 9, 20, 0.7);
+  opacity: 0; transition: opacity 0.25s ease; z-index: 2;
+}
+.preloader-curtain-top::after { bottom: 0; }
+.preloader-curtain-bottom::after { top: 0; }
+.preloader-curtain.is-lit::after { opacity: 1; }
+
+.preloader-curtain-backdrop {
+  position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; height: 100dvh;
+  pointer-events: none;
+}
+.preloader-curtain-backdrop--bottom {
+  top: auto; bottom: 0;
+}
+
+.preloader-radial-glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(229,9,20,0.08) 0%, transparent 60%);
+}
 
 /* Grid background */
 .preloader-grid-bg {
@@ -12,6 +48,21 @@
   animation: grid-drift 20s linear infinite;
 }
 @keyframes grid-drift { from { transform: translate(0,0); } to { transform: translate(-60px,-60px); } }
+
+/* Center Light Seam */
+.preloader-seam {
+  position: absolute; top: 50%; left: 0; right: 0; height: 2px;
+  margin-top: -1px; z-index: 4; pointer-events: none;
+  background: linear-gradient(90deg, transparent 5%, #e50914 25%, #ff5a5f 45%, #ffffff 50%, #ff5a5f 55%, #e50914 75%, transparent 95%);
+  box-shadow: 0 0 24px rgba(229, 9, 20, 0.9), 0 0 48px rgba(229, 9, 20, 0.5);
+  transform-origin: center;
+}
+
+/* Foreground Stage */
+.preloader-stage {
+  position: relative; z-index: 3;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
 
 /* Avatar Spinner */
 .preloader-avatar-container { position: relative; width: 140px; height: 140px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; }
@@ -40,4 +91,5 @@
 .preloader-progress-text { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 3px; font-family: var(--font-heading); margin-top: 4px; }
 
 /* Particles */
-.preloader-particle { position: absolute; font-size: 1.2rem; color: var(--accent-primary); opacity: 0.3; pointer-events: none; }
+.preloader-particles { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.preloader-particle { position: absolute; top: 0; left: 0; font-size: 1.2rem; color: var(--accent-primary); opacity: 0.3; pointer-events: none; }
