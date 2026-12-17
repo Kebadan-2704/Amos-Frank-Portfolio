@@ -192,15 +192,6 @@ const Preloader = ({ onComplete }) => {
             <h1 className="preloader-name">AMOS <span className="logo-accent">FRANK</span></h1>
           </motion.div>
 
-          <motion.p
-            className="preloader-tagline"
-            initial={{ opacity: 0, letterSpacing: '20px' }}
-            animate={{ opacity: 1, letterSpacing: '6px' }}
-            transition={{ delay: 0.55, duration: 0.65 }}
-          >
-            THE MUSIC EXPERIENCE
-          </motion.p>
-
           {/* Progress bar with glow */}
           <div className="preloader-progress-container">
             <motion.div className="preloader-progress-bar" style={{ width: `${Math.min(progress, 100)}%` }} />

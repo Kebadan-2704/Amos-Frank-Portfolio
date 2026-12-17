@@ -6,6 +6,7 @@ const INTERACTIVE_SELECTOR =
   'a, button, input, textarea, [role="button"], .music-card, .carousel-thumb, .music-filter-btn, .spotify-release-card, .contact-info-chip, .contact-info-social, .hero-social-link, .footer-social';
 
 const CustomCursor = () => {
+  const [enabled, setEnabled] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [clicked, setClicked] = useState(false);
   const [hidden, setHidden] = useState(true);
@@ -24,8 +25,9 @@ const CustomCursor = () => {
   const ringY = useSpring(cursorY, springConfigRing);
 
   useEffect(() => {
-    // Don't show on touch devices or SSR
+    // Don't show on touch devices or SSR; enable post-mount to match SSR markup
     if (typeof window === 'undefined' || 'ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) return;
+    setEnabled(true);
 
     const move = (e) => {
       if (e.target && e.target.tagName === 'IFRAME') {
@@ -78,7 +80,7 @@ const CustomCursor = () => {
     };
   }, [cursorX, cursorY]);
 
-  if (typeof window === 'undefined' || 'ontouchstart' in window || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) return null;
+  if (!enabled) return null;
 
   return (
     <>

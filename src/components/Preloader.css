@@ -82,8 +82,6 @@
 .preloader-name { font-family: var(--font-accent); font-size: 3rem; font-weight: 700; color: white; letter-spacing: 4px; line-height: 1; }
 .logo-accent { background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 
-.preloader-tagline { font-family: var(--font-heading); font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; }
-
 /* Progress */
 .preloader-progress-container { width: 240px; height: 2px; background: rgba(255,255,255,0.06); border-radius: 2px; position: relative; margin-top: 12px; overflow: visible; }
 .preloader-progress-bar { height: 100%; background: var(--accent-gradient); border-radius: 2px; transition: width 0.08s ease; }

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { artistInfo as staticArtistInfo } from '../data/tracks';
@@ -50,6 +51,21 @@ const SEO = () => {
     schemas.push(getContactBreadcrumbSchema());
   }
 
+  const schemasJson = JSON.stringify(schemas);
+
+  // Sync JSON-LD into <head> post-mount so SSR prerendered <head> script doesn't cause React 19 #418 hydration mismatch
+  useEffect(() => {
+    let script = document.head.querySelector('script[type="application/ld+json"]');
+    if (!script) {
+      script = document.createElement('script');
+      script.type = 'application/ld+json';
+      document.head.appendChild(script);
+    }
+    if (script.textContent !== schemasJson) {
+      script.textContent = schemasJson;
+    }
+  }, [schemasJson]);
+
   return (
     <Helmet>
       {/* Primary Meta Tags */}
@@ -80,11 +96,6 @@ const SEO = () => {
       {/* Geographic Tags */}
       <meta name="geo.region" content="IN-TN" />
       <meta name="geo.placename" content="Coimbatore" />
-
-      {/* JSON-LD Structured Data (one clean array or script tags) */}
-      <script type="application/ld+json">
-        {JSON.stringify(schemas)}
-      </script>
     </Helmet>
   );
 };

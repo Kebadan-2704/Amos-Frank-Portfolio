@@ -46,7 +46,8 @@ const MusicPage = () => {
 
   const scrollCarousel = (dir) => {
     if (carouselRef.current) {
-      carouselRef.current.scrollBy({ left: dir * 300, behavior: 'smooth' });
+      const step = Math.min(300, (carouselRef.current.clientWidth || 290) + 10);
+      carouselRef.current.scrollBy({ left: dir * step, behavior: 'smooth' });
     }
   };
 

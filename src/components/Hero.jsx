@@ -325,9 +325,9 @@ const Hero = () => {
                             <FaSpotify style={{ color: 'white', fontSize: '24px' }} />
                           )}
                         </div>
-                        <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, overflow: 'hidden' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, minWidth: 0, overflow: 'hidden', textAlign: 'left' }}>
                           <span style={{ color: 'var(--text-primary)', fontSize: '0.9rem', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{track.title}</span>
-                          <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{track.artist || artistInfo.name} • Spotify</span>
+                          <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{track.artist || artistInfo.name} • Spotify</span>
                         </div>
                         <div style={{ padding: '6px 14px', borderRadius: '50px', background: 'rgba(29, 185, 84, 0.12)', border: '1px solid rgba(29, 185, 84, 0.5)', color: '#1db954', fontSize: '0.75rem', fontWeight: 700, flexShrink: 0 }}>
                           PLAY

@@ -1,0 +1,220 @@
+/* ============================================
+   WorkWithMe — Studio & Stage Collaboration Band
+   ============================================ */
+
+.work-with-me {
+  position: relative;
+  padding: 72px 0 28px;
+  overflow: hidden;
+}
+
+.work-with-me::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(229, 9, 20, 0.35), transparent);
+}
+
+.work-ambient-glow {
+  position: absolute;
+  top: -40px;
+  left: 8%;
+  width: 440px;
+  height: 300px;
+  background: radial-gradient(ellipse, rgba(229, 9, 20, 0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.work-layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+  gap: 48px;
+  align-items: center;
+}
+
+/* Left Intro */
+.work-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.work-heading-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.work-accent-bar {
+  width: 4px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--accent-gradient);
+  box-shadow: 0 0 16px rgba(229, 9, 20, 0.45);
+  flex-shrink: 0;
+}
+
+.work-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.95rem, 3.8vw, 2.9rem);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.08;
+  color: var(--text-primary);
+}
+
+.work-lead {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  max-width: 44ch;
+}
+
+.work-actions {
+  margin-top: 6px;
+}
+
+.work-cta-arrow {
+  font-size: 0.85rem;
+  transition: transform var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-cta-btn:hover .work-cta-arrow {
+    transform: translateX(4px);
+  }
+}
+
+/* Right Offerings List */
+.work-offerings {
+  background: rgba(17, 17, 17, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-lg);
+}
+
+.work-offering-item + .work-offering-item {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.work-offering-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 24px;
+  text-decoration: none;
+  color: inherit;
+  transition: background var(--transition-fast);
+}
+
+.work-offering-row:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+}
+
+.work-offering-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: rgba(229, 9, 20, 0.09);
+  border: 1px solid rgba(229, 9, 20, 0.18);
+  color: var(--accent-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.work-offering-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.work-offering-title {
+  font-family: var(--font-heading);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+
+.work-offering-desc {
+  font-size: 0.87rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.work-offering-arrow {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-offering-row:hover {
+    background: rgba(229, 9, 20, 0.05);
+    color: inherit;
+  }
+
+  .work-offering-row:hover .work-offering-icon {
+    background: rgba(229, 9, 20, 0.16);
+    border-color: rgba(229, 9, 20, 0.4);
+    transform: scale(1.04);
+  }
+
+  .work-offering-row:hover .work-offering-arrow {
+    color: var(--accent-primary);
+    transform: translateX(4px);
+  }
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .work-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+@media (max-width: 768px) {
+  .work-with-me {
+    padding: 52px 0 24px;
+  }
+
+  .work-accent-bar {
+    height: 30px;
+  }
+
+  .work-offering-row {
+    padding: 16px 18px;
+    gap: 14px;
+  }
+
+  .work-offering-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .work-offering-row {
+    padding: 15px 16px;
+  }
+
+  .work-offering-desc {
+    font-size: 0.83rem;
+  }
+}

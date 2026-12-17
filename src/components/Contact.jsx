@@ -1,6 +1,7 @@
-import { useState, useRef, useCallback, useMemo } from 'react';
+import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
-import { FaUser, FaEnvelope, FaPhone, FaCommentDots, FaPaperPlane, FaMapMarkerAlt, FaInstagram, FaMusic, FaCheckCircle, FaExclamationTriangle, FaWhatsapp } from 'react-icons/fa';
+import { FaUser, FaEnvelope, FaPhone, FaCommentDots, FaPaperPlane, FaInstagram, FaMusic, FaCheckCircle, FaExclamationTriangle, FaWhatsapp } from 'react-icons/fa';
 import { artistInfo as staticArtistInfo } from '../data/tracks';
 import { usePortfolioData } from '../context/DataContext';
 import useIsHoverDevice from '../hooks/useIsHoverDevice';
@@ -11,16 +12,41 @@ import './Contact.css';
 const WEB3FORMS_KEY = (import.meta.env.VITE_WEB3FORMS_KEY || '').trim();
 const HAS_WEB3FORMS = Boolean(WEB3FORMS_KEY && WEB3FORMS_KEY !== 'your_access_key_here');
 
+const TOPIC_PRESETS = {
+  production: "Hi Amos, I'd like to discuss a music production or arrangement project.",
+  live: "Hi Amos, I'd like to inquire about booking a live performance or session.",
+  lessons: "Hi Amos, I'm interested in learning keyboard, bass guitar, or music production at Musik Hub.",
+};
+
 const Contact = () => {
   const { artistInfo: firestoreArtist } = usePortfolioData();
   const artistInfo = firestoreArtist || staticArtistInfo;
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '', message: '' });
+  const location = useLocation();
+  const initialTopic = new URLSearchParams(location.search).get('topic');
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    message: TOPIC_PRESETS[initialTopic] || '',
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null); // null | 'success' | 'mailto' | 'error' | 'validation'
   const [validationMessage, setValidationMessage] = useState('');
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-60px' });
   const isHover = useIsHoverDevice();
+
+  useEffect(() => {
+    const topic = new URLSearchParams(location.search).get('topic');
+    const preset = TOPIC_PRESETS[topic];
+    if (!preset) return;
+    setFormData((prev) => {
+      if (!prev.message || Object.values(TOPIC_PRESETS).includes(prev.message)) {
+        return { ...prev, message: preset };
+      }
+      return prev;
+    });
+  }, [location.search]);
 
   // Memoize waveform random values to prevent jitter on re-render (Bug 5 fix)
   const waveValues = useMemo(() =>
@@ -129,13 +155,11 @@ const Contact = () => {
   const infoItems = [
     { icon: FaEnvelope, label: 'Email', value: artistInfo.contact.email, type: 'email' },
     { icon: FaPhone, label: 'Phone', value: artistInfo.contact.phone, type: 'phone' },
-    { icon: FaMapMarkerAlt, label: 'Location', value: artistInfo.contact.location, type: 'location' },
   ];
 
   const getLinkHref = (info) => {
     if (info.type === 'email') return `mailto:${info.value}`;
     if (info.type === 'phone') return `tel:${info.value.replace(/[^0-9+]/g, '')}`;
-    if (info.type === 'location') return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(info.value)}`;
     return '#';
   };
 
@@ -168,8 +192,6 @@ const Contact = () => {
               {infoItems.map((info, index) => (
                 <motion.a
                   href={getLinkHref(info)}
-                  target={info.type === 'location' ? '_blank' : undefined}
-                  rel={info.type === 'location' ? 'noopener noreferrer' : undefined}
                   key={index}
                   className="contact-info-item"
                   variants={item}

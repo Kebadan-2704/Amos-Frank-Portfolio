@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaInstagram, FaMusic, FaWhatsapp } from 'react-icons/fa';
+import { FaEnvelope, FaPhone, FaInstagram, FaMusic, FaWhatsapp } from 'react-icons/fa';
 import { artistInfo as staticArtistInfo } from '../data/tracks';
 import { usePortfolioData } from '../context/DataContext';
 import useIsHoverDevice from '../hooks/useIsHoverDevice';
@@ -36,13 +36,6 @@ const ContactInfo = () => {
       label: 'Phone',
       value: artistInfo.contact.phone,
       href: `tel:${artistInfo.contact.phone.replace(/[^0-9+]/g, '')}`,
-    },
-    {
-      icon: FaMapMarkerAlt,
-      label: 'Location',
-      value: artistInfo.contact.location,
-      href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(artistInfo.contact.location)}`,
-      external: true,
     },
   ];
 

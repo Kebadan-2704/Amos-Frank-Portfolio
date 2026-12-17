@@ -85,7 +85,6 @@ const Footer = () => {
             <div className="footer-contact-items">
               <p><a href={`mailto:${artistInfo.contact.email}`}>{artistInfo.contact.email}</a></p>
               <p><a href={`tel:${artistInfo.contact.phone.replace(/[^0-9+]/g, '')}`}>{artistInfo.contact.phone}</a></p>
-              <p><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(artistInfo.contact.location)}`} target="_blank" rel="noopener noreferrer">{artistInfo.contact.location}</a></p>
             </div>
             <h3 className="footer-col-title" style={{ marginTop: '20px' }}>Follow &amp; Learn</h3>
             <ul className="footer-quick-links">

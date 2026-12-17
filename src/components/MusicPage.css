@@ -357,14 +357,30 @@
   .music-grid { grid-template-columns: repeat(2, 1fr); }
   .spotify-grid { grid-template-columns: 1fr 1fr; }
 }
-@media (max-width: 600px) { 
+@media (max-width: 600px) {
   .music-page { padding: 40px 0 40px; scroll-margin-top: 60px; }
-  .music-grid { grid-template-columns: 1fr; } 
-  .spotify-grid { grid-template-columns: 1fr; } 
-  .carousel-thumb { width: 220px; scroll-snap-align: center; } 
-  .carousel-track { scroll-snap-type: x mandatory; padding-bottom: 10px; }
-  .music-filters { gap: 6px; } 
-  .music-filter-btn { padding: 8px 14px; font-size: 0.78rem; } 
+  .music-featured { margin-bottom: 36px; }
+  .featured-player { border-radius: var(--radius-md); }
+  .featured-info { margin-top: 12px; }
+  .featured-title { font-size: 1.15rem; }
+  .featured-artist { font-size: 0.82rem; }
+  .carousel-wrapper { padding: 0 36px; margin-top: 16px; }
+  .carousel-nav { width: 30px; height: 30px; font-size: 0.75rem; }
+  .carousel-track { gap: 10px; padding: 6px 0 8px; scroll-snap-type: x mandatory; }
+  .carousel-thumb { width: calc((100% - 10px) / 2); scroll-snap-align: start; border-radius: var(--radius-sm); }
+  .carousel-thumb-title { padding: 6px 8px; font-size: 0.7rem; }
+  .carousel-playing-indicator { top: 6px; right: 6px; height: 12px; }
+  .music-section-label { font-size: 1.05rem; margin-bottom: 14px; }
+  .music-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .music-card { border-radius: var(--radius-md); }
+  .music-card-badge { top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 5px; font-size: 0.65rem; }
+  .music-card-play { font-size: 1.45rem; }
+  .music-card-info { padding: 10px 11px; }
+  .music-card-title { font-size: 0.82rem; }
+  .music-card-artist { font-size: 0.72rem; margin-top: 2px; }
+  .spotify-grid { grid-template-columns: 1fr; }
+  .music-filters { gap: 6px; margin-bottom: 28px; }
+  .music-filter-btn { padding: 8px 14px; font-size: 0.78rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
